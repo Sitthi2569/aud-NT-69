@@ -26,12 +26,18 @@ function esc(s) {
   return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 /** ข้อความ + รูปแบบ [img:URL] + ขึ้นบรรทัดใหม่ */
+/** แปลงลิงก์ Google Drive (file/d/ID/view, open?id=ID, uc?id=ID) เป็นลิงก์รูปภาพที่แสดงผลได้ */
+function imgUrl(u) {
+  u = String(u || '').trim();
+  const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{20,})/);
+  return m ? 'https://lh3.googleusercontent.com/d/' + m[1] : u;
+}
 function rich(s) {
   return esc(s)
-    .replace(/\[img:((?:https?:\/\/|data:image\/)[^\]\s]+)\]/g, (m, u) => `<img src="${u}" class="q-img-inline" loading="lazy" alt="">`)
+    .replace(/\[img:((?:https?:\/\/|data:image\/)[^\]\s]+)\]/g, (m, u) => `<img src="${imgUrl(u)}" class="q-img-inline" loading="lazy" alt="">`)
     .replace(/\n/g, '<br>');
 }
-function imgTag(u, cls) { return u ? `<img src="${esc(u)}" class="${cls || 'q-img'}" loading="lazy" alt="">` : ''; }
+function imgTag(u, cls) { return u ? `<img src="${esc(imgUrl(u))}" class="${cls || 'q-img'}" loading="lazy" alt="">` : ''; }
 function truthy(v) { return v === true || ['true', '1', 'yes', 'ใช่'].indexOf(String(v).toLowerCase()) >= 0; }
 function thaiNum(s) { return String(s).replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d)); }
 function fmtDate(s) {
@@ -195,7 +201,8 @@ function applyInfo(info) {
   $('fSchool').textContent = info.school;
   $('fArea').textContent = info.area;
   $('fDev').textContent = info.developer;
-  if (info.logo) $('appLogo').innerHTML = `<img src="${esc(info.logo)}" alt="">`;
+  if (info.logo) $('appLogo').innerHTML = `<img src="${esc(imgUrl(info.logo))}" alt="โลโก้โรงเรียน" onerror="this.parentNode.innerHTML='<i class=\\'bi bi-mortarboard-fill\\'></i>'">`;
+  else $('appLogo').innerHTML = '<i class="bi bi-mortarboard-fill"></i>';
   if (info.announcement) {
     $('loginAnnounce').innerHTML = '<i class="bi bi-megaphone"></i> ' + rich(info.announcement);
     $('loginAnnounce').classList.remove('d-none');
