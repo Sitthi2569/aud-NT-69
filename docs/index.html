@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <title>ระบบพัฒนาผลสัมฤทธิ์ NT ออนไลน์ ปีการศึกษา 2569 | โรงเรียนอนุบาลอุดรธานี</title>
+  <meta name="description" content="ระบบพัฒนาผลสัมฤทธิ์ NT ออนไลน์ ปีการศึกษา 2569 โรงเรียนอนุบาลอุดรธานี สพป.อุดรธานี เขต 1 — ผู้พัฒนาเว็บ นายสิทธิ แก้วรอด">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E📝%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar no-print">
+  <div class="container d-flex align-items-center gap-2">
+    <div class="logo" id="appLogo"><i class="bi bi-mortarboard-fill"></i></div>
+    <div class="flex-grow-1 min-w-0">
+      <div class="brand text-truncate"><span id="hTitle">ระบบพัฒนาผลสัมฤทธิ์ NT ออนไลน์</span> ปีการศึกษา <span id="hYear">2569</span></div>
+      <div class="sub text-truncate"><span id="hSchool">โรงเรียนอนุบาลอุดรธานี</span> · <span id="hArea">สพป.อุดรธานี เขต 1</span></div>
+    </div>
+    <div id="topRight" class="d-flex gap-2"></div>
+  </div>
+</header>
+
+<main class="container pb-4">
+
+  <!-- ================= STUDENT LOGIN ================= -->
+  <section class="view" id="v-login">
+    <div class="hero">
+      <div class="text-center mb-5">
+        <h3 class="fw-semibold mb-1" style="color:#1e3a8a">แบบฝึกการประเมินคุณภาพผู้เรียน (NT)</h3>
+        <div class="text-secondary">ชั้นประถมศึกษาปีที่ 3 · ความสามารถด้านคณิตศาสตร์ และด้านภาษาไทย</div>
+      </div>
+      <div class="card login-card">
+        <div class="card-body p-4 pt-0 text-center">
+          <div class="big-icon"><i class="bi bi-person-badge"></i></div>
+          <h4 class="mb-1">เข้าสู่ระบบนักเรียน</h4>
+          <p class="text-secondary small mb-3">กรอกเลขประจำตัวนักเรียน เพื่อเริ่มทำแบบทดสอบ</p>
+          <form id="fStudentLogin" autocomplete="off">
+            <input id="inSid" class="form-control id-input mb-3" inputmode="numeric" maxlength="12" placeholder="เช่น 31343" required>
+            <button class="btn btn-primary btn-lg w-100 rounded-4"><i class="bi bi-box-arrow-in-right me-1"></i> เข้าสู่ระบบ</button>
+          </form>
+          <div class="announce mt-3 small text-start d-none" id="loginAnnounce"></div>
+        </div>
+      </div>
+      <div class="row g-3 mt-4" style="max-width:780px;margin:auto">
+        <div class="col-6 col-md-3"><div class="feature"><i class="bi bi-lightning-charge"></i><div class="small mt-1">รู้ผลคะแนนทันที</div></div></div>
+        <div class="col-6 col-md-3"><div class="feature"><i class="bi bi-journal-check"></i><div class="small mt-1">เฉลยรายข้อ พร้อมคำอธิบาย</div></div></div>
+        <div class="col-6 col-md-3"><div class="feature"><i class="bi bi-phone"></i><div class="small mt-1">ใช้ได้ทั้งมือถือ แท็บเล็ต</div></div></div>
+        <div class="col-6 col-md-3"><div class="feature"><i class="bi bi-shuffle"></i><div class="small mt-1">สุ่มข้อสอบใหม่ทุกครั้ง</div></div></div>
+      </div>
+      <div class="text-center mt-4">
+        <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="showAdminLogin()"><i class="bi bi-shield-lock"></i> สำหรับครู / ผู้ดูแลระบบ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STUDENT HOME ================= -->
+  <section class="view" id="v-home">
+    <div class="student-badge d-flex align-items-center gap-3 mt-3 mb-3">
+      <div class="avatar"><i class="bi bi-person-fill"></i></div>
+      <div class="flex-grow-1">
+        <div class="small opacity-75">ยินดีต้อนรับ</div>
+        <div class="fs-5 fw-semibold" id="stName">-</div>
+        <div class="small" id="stInfo">-</div>
+      </div>
+      <button class="btn btn-light btn-sm rounded-pill" onclick="studentLogout()"><i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline"> ออก</span></button>
+    </div>
+    <div class="announce mb-3 d-none" id="homeAnnounce"></div>
+    <h5 class="mb-3"><i class="bi bi-ui-checks-grid text-primary"></i> แบบทดสอบที่เปิดให้ทำ</h5>
+    <div class="row g-3" id="quizList"></div>
+    <h5 class="mt-4 mb-3"><i class="bi bi-clock-history text-primary"></i> ประวัติการทำแบบทดสอบ</h5>
+    <div class="card"><div class="card-body p-0" id="historyBox"></div></div>
+  </section>
+
+  <!-- ================= EXAM ================= -->
+  <section class="view no-select" id="v-exam">
+    <div class="exam-head mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="flex-grow-1 min-w-0">
+          <div class="fw-semibold text-truncate" id="exTitle">-</div>
+          <div class="small text-secondary"><span id="exProgress">0/0</span> ข้อ · <span id="exSwitch" class="text-danger"></span></div>
+        </div>
+        <div class="timer" id="exTimer"><i class="bi bi-stopwatch"></i> --:--</div>
+      </div>
+      <div class="progress mt-2" style="height:6px"><div class="progress-bar" id="exBar" style="width:0"></div></div>
+    </div>
+    <div class="card q-card mb-3" id="qBox"></div>
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-semibold small"><i class="bi bi-grid-3x3-gap"></i> ข้อสอบทั้งหมด</span>
+          <span class="small text-secondary"><span class="badge bg-primary-subtle text-primary">ฟ้า</span> = ตอบแล้ว</span>
+        </div>
+        <div class="nav-grid" id="navGrid"></div>
+      </div>
+    </div>
+    <div class="exam-foot">
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary rounded-4 flex-fill" id="btnPrev" onclick="goQ(E.cur-1)"><i class="bi bi-chevron-left"></i> ก่อนหน้า</button>
+        <button class="btn btn-primary rounded-4 flex-fill" id="btnNext" onclick="goQ(E.cur+1)">ถัดไป <i class="bi bi-chevron-right"></i></button>
+        <button class="btn btn-success rounded-4 flex-fill" onclick="confirmSubmit()"><i class="bi bi-send-check"></i> ส่งคำตอบ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="view" id="v-result">
+    <div id="resultBox" class="mt-3"></div>
+  </section>
+
+  <!-- ================= ADMIN LOGIN ================= -->
+  <section class="view" id="v-adminlogin">
+    <div class="hero">
+      <div class="card login-card mt-5">
+        <div class="card-body p-4 pt-0 text-center">
+          <div class="big-icon" style="background:linear-gradient(135deg,#0f172a,#334155)"><i class="bi bi-shield-lock"></i></div>
+          <h4 class="mb-1">ผู้ดูแลระบบ</h4>
+          <p class="text-secondary small mb-3">สำหรับครูผู้สอน / ผู้ดูแลระบบ</p>
+          <form id="fAdminLogin">
+            <div class="input-group mb-3">
+              <input id="inPw" type="password" class="form-control form-control-lg rounded-start-4" placeholder="รหัสผ่าน" required>
+              <button type="button" class="btn btn-outline-secondary rounded-end-4" onclick="const i=document.getElementById('inPw');i.type=i.type==='password'?'text':'password'"><i class="bi bi-eye"></i></button>
+            </div>
+            <button class="btn btn-dark btn-lg w-100 rounded-4"><i class="bi bi-unlock"></i> เข้าสู่ระบบ</button>
+          </form>
+          <button class="btn btn-link mt-2" onclick="show('v-login')"><i class="bi bi-arrow-left"></i> กลับหน้านักเรียน</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ADMIN ================= -->
+  <section class="view" id="v-admin">
+    <ul class="nav admin-nav my-3 no-print" id="adminNav">
+      <li class="nav-item"><a class="nav-link active" data-pane="p-dash" href="#"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link" data-pane="p-bank" href="#"><i class="bi bi-collection"></i> คลังข้อสอบ</a></li>
+      <li class="nav-item"><a class="nav-link" data-pane="p-import" href="#"><i class="bi bi-cloud-arrow-up"></i> นำเข้าข้อสอบ</a></li>
+      <li class="nav-item"><a class="nav-link" data-pane="p-quiz" href="#"><i class="bi bi-ui-checks"></i> ชุดข้อสอบ</a></li>
+      <li class="nav-item"><a class="nav-link" data-pane="p-students" href="#"><i class="bi bi-people"></i> นักเรียน</a></li>
+      <li class="nav-item"><a class="nav-link" data-pane="p-results" href="#"><i class="bi bi-clipboard-data"></i> ผลการสอบ</a></li>
+      <li class="nav-item"><a class="nav-link" data-pane="p-settings" href="#"><i class="bi bi-gear"></i> ตั้งค่า</a></li>
+    </ul>
+
+    <!-- DASHBOARD -->
+    <div class="apane active" id="p-dash">
+      <div class="card mb-3 no-print"><div class="card-body row g-2 align-items-end">
+        <div class="col-md-5"><label class="form-label small mb-1">ชุดข้อสอบ</label><select class="form-select" id="dQuiz"><option value="">ทุกชุด</option></select></div>
+        <div class="col-6 col-md-3"><label class="form-label small mb-1">วิชา</label><select class="form-select" id="dSubject"><option value="">ทุกวิชา</option><option>คณิตศาสตร์</option><option>ภาษาไทย</option></select></div>
+        <div class="col-6 col-md-2"><label class="form-label small mb-1">ห้อง</label><select class="form-select" id="dRoom"><option value="">ทุกห้อง</option></select></div>
+        <div class="col-md-2 d-flex gap-1"><button class="btn btn-primary flex-fill" onclick="loadDashboard()"><i class="bi bi-arrow-repeat"></i> แสดง</button><button class="btn btn-outline-secondary" onclick="window.print()" title="พิมพ์"><i class="bi bi-printer"></i></button></div>
+      </div></div>
+      <div id="dashBody"></div>
+    </div>
+
+    <!-- QUESTION BANK -->
+    <div class="apane" id="p-bank">
+      <div class="card mb-3"><div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">วิชา</label><select class="form-select form-select-sm" id="bSubject"></select></div>
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">ระดับชั้น</label><select class="form-select form-select-sm" id="bGrade"></select></div>
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">ความยาก</label><select class="form-select form-select-sm" id="bDiff"><option value="">ทั้งหมด</option><option>ง่าย</option><option>ปานกลาง</option><option>ยาก</option></select></div>
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">แท็ก / หมวดหมู่</label><select class="form-select form-select-sm" id="bTag"></select></div>
+          <div class="col-md-4"><label class="form-label small mb-1">ค้นหา</label><input class="form-control form-control-sm" id="bSearch" placeholder="คำในโจทย์ / รหัสข้อ"></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button class="btn btn-primary btn-sm" onclick="editQuestion()"><i class="bi bi-plus-lg"></i> เพิ่มข้อสอบ</button>
+          <button class="btn btn-outline-danger btn-sm" onclick="bulkQ('delete')"><i class="bi bi-trash"></i> ลบที่เลือก</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="bulkQ('inactive')"><i class="bi bi-eye-slash"></i> ปิดใช้งาน</button>
+          <button class="btn btn-outline-success btn-sm" onclick="bulkQ('active')"><i class="bi bi-eye"></i> เปิดใช้งาน</button>
+          <button class="btn btn-outline-primary btn-sm ms-auto" onclick="exportQuestions()"><i class="bi bi-file-earmark-excel"></i> ส่งออก Excel</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadBank(true)"><i class="bi bi-arrow-repeat"></i></button>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body p-0">
+        <div class="table-wrap" id="bankTable"></div>
+        <div class="d-flex justify-content-between align-items-center p-2 small" id="bankPager"></div>
+      </div></div>
+    </div>
+
+    <!-- IMPORT -->
+    <div class="apane" id="p-import">
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="card h-100"><div class="card-body">
+            <h5><i class="bi bi-cloud-arrow-up text-primary"></i> นำเข้าข้อสอบจากไฟล์ Word / Excel / CSV</h5>
+            <div class="row g-2 mb-3">
+              <div class="col-4"><label class="form-label small mb-1">วิชา (ค่าเริ่มต้น)</label><input class="form-control form-control-sm" id="iSubject" list="dlSubject" value="คณิตศาสตร์"></div>
+              <div class="col-4"><label class="form-label small mb-1">ระดับชั้น</label><input class="form-control form-control-sm" id="iGrade" list="dlGrade" value="ป.3"></div>
+              <div class="col-4"><label class="form-label small mb-1">ความยาก</label><select class="form-select form-select-sm" id="iDiff"><option>ง่าย</option><option selected>ปานกลาง</option><option>ยาก</option></select></div>
+              <div class="col-12"><label class="form-label small mb-1">แท็ก (ค่าเริ่มต้น คั่นด้วย ,)</label><input class="form-control form-control-sm" id="iTags" placeholder="เช่น NT2568, จำนวนและการดำเนินการ"></div>
+            </div>
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('fileImport').click()">
+              <i class="bi bi-file-earmark-arrow-up"></i>
+              <div class="fw-semibold mt-1">คลิกหรือลากไฟล์มาวางที่นี่</div>
+              <div class="small text-secondary">รองรับ .docx · .xlsx · .xls · .csv · .json (รูปภาพในไฟล์ Word/JSON จะถูกนำเข้าอัตโนมัติ)</div>
+            </div>
+            <input type="file" id="fileImport" class="d-none" accept=".docx,.xlsx,.xls,.csv,.json">
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-outline-success btn-sm" onclick="downloadTemplate('xlsx')"><i class="bi bi-file-earmark-excel"></i> แม่แบบ Excel</button>
+              <button class="btn btn-outline-secondary btn-sm" onclick="downloadTemplate('csv')"><i class="bi bi-filetype-csv"></i> แม่แบบ CSV</button>
+            </div>
+          </div></div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card h-100"><div class="card-body">
+            <h6><i class="bi bi-file-earmark-word text-primary"></i> รูปแบบไฟล์ Word</h6>
+<pre class="fmt">วิชา: คณิตศาสตร์          ← (ไม่บังคับ) ใช้กับข้อถัดไป
+แท็ก: จำนวนและการดำเนินการ
+1. 245 + 378 มีค่าเท่าใด
+[แทรกรูปใต้โจทย์ได้]
+1) 513
+2) 613
+3) 623
+4) 523
+เฉลย: 3
+อธิบาย: บวกทีละหลักแล้วทด ...
+
+2. 8 × 7 มีค่าเท่าใด
+ก. 54   ข. 56   ค. 63   ง. 48
+ตอบ: ข
+
+3. จำนวนถัดจาก 4,999 คือ
+เฉลย: 5000|5,000   ← ไม่มีตัวเลือก = ข้อเติมคำ</pre>
+            <ul class="small text-secondary mb-0">
+              <li>ตัวเลือกใช้ <b>1) 2) 3) 4)</b> หรือ <b>ก. ข. ค. ง.</b> หรือใส่ <b>*</b> หน้าตัวเลือกที่ถูก</li>
+              <li>พิมพ์เลขข้อเอง (ไม่ใช้ลำดับเลขอัตโนมัติจะแม่นยำที่สุด)</li>
+              <li>Excel/CSV: หัวคอลัมน์ วิชา, ระดับชั้น, ประเภท, ความยาก, แท็ก, คำถาม, รูปคำถาม, ตัวเลือก1-4, เฉลย, คะแนน, คำอธิบายเฉลย, รูปเฉลย</li>
+            </ul>
+          </div></div>
+        </div>
+      </div>
+      <div class="card mt-3 d-none" id="importPreviewCard"><div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <h6 class="mb-0"><i class="bi bi-eye"></i> ตรวจสอบก่อนนำเข้า</h6>
+          <span class="small" id="importSummary"></span>
+          <button class="btn btn-success btn-sm ms-auto" onclick="confirmImport()"><i class="bi bi-check2-circle"></i> นำเข้าข้อที่ถูกต้อง</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="clearImport()">ยกเลิก</button>
+        </div>
+        <div class="table-wrap" id="importTable"></div>
+      </div></div>
+    </div>
+
+    <!-- QUIZZES -->
+    <div class="apane" id="p-quiz">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-primary" onclick="editQuiz()"><i class="bi bi-magic"></i> สร้างชุดข้อสอบ</button>
+        <button class="btn btn-outline-secondary" onclick="loadQuizzes()"><i class="bi bi-arrow-repeat"></i></button>
+      </div>
+      <div class="row g-3" id="quizAdminList"></div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div class="apane" id="p-students">
+      <div class="card mb-3"><div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">ห้อง</label><select class="form-select form-select-sm" id="sRoom"></select></div>
+          <div class="col-6 col-md-4"><label class="form-label small mb-1">ค้นหา</label><input class="form-control form-control-sm" id="sSearch" placeholder="เลขประจำตัว / ชื่อ"></div>
+          <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
+            <button class="btn btn-primary btn-sm" onclick="editStudent()"><i class="bi bi-person-plus"></i> เพิ่ม</button>
+            <button class="btn btn-success btn-sm" onclick="document.getElementById('fileStudents').click()"><i class="bi bi-file-earmark-excel"></i> นำเข้า Excel</button>
+            <button class="btn btn-outline-danger btn-sm" onclick="deleteStudentsSel()"><i class="bi bi-trash"></i> ลบที่เลือก</button>
+            <button class="btn btn-outline-primary btn-sm" onclick="exportStudents()"><i class="bi bi-download"></i></button>
+          </div>
+        </div>
+        <input type="file" id="fileStudents" class="d-none" accept=".xlsx,.xls,.csv">
+        <div class="small text-secondary mt-2">ไฟล์นำเข้าใช้หัวคอลัมน์: เลขที่, เลขประจำตัวนักเรียน, คำนำหน้า, ชื่อ, สกุล, ชั้น, ห้อง, เพศ (ไฟล์ "รายชื่อนักเรียนชั้น ป.3 ปีการศึกษา 2569.xlsx" นำเข้าได้ทันที)</div>
+      </div></div>
+      <div class="card"><div class="card-body p-0"><div class="table-wrap" id="stuTable"></div><div class="p-2 small text-secondary" id="stuCount"></div></div></div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="apane" id="p-results">
+      <div class="card mb-3"><div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4"><label class="form-label small mb-1">ชุดข้อสอบ</label><select class="form-select form-select-sm" id="rQuiz"></select></div>
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">ห้อง</label><select class="form-select form-select-sm" id="rRoom"></select></div>
+          <div class="col-6 col-md-3"><label class="form-label small mb-1">ค้นหา</label><input class="form-control form-control-sm" id="rSearch" placeholder="เลขประจำตัว / ชื่อ"></div>
+          <div class="col-md-3 d-flex flex-wrap gap-1 justify-content-md-end">
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-file-earmark-excel"></i> ส่งออก</button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="#" onclick="exportResults('all');return false">ทุกครั้งที่สอบ</a></li>
+                <li><a class="dropdown-item" href="#" onclick="exportResults('best');return false">คะแนนสูงสุดรายคน (แยกชุด)</a></li>
+              </ul>
+            </div>
+            <button class="btn btn-outline-danger btn-sm" onclick="deleteResultsSel()"><i class="bi bi-trash"></i></button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="loadResults(true)"><i class="bi bi-arrow-repeat"></i></button>
+          </div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body p-0"><div class="table-wrap" id="resTable"></div><div class="p-2 small text-secondary" id="resCount"></div></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="apane" id="p-settings">
+      <div class="row g-3">
+        <div class="col-lg-7"><div class="card"><div class="card-body">
+          <h5><i class="bi bi-gear text-primary"></i> ข้อมูลระบบ</h5>
+          <div class="mb-2"><label class="form-label small mb-1">ชื่อระบบ</label><input class="form-control" id="stAPP_TITLE"></div>
+          <div class="row g-2 mb-2">
+            <div class="col-4"><label class="form-label small mb-1">ปีการศึกษา</label><input class="form-control" id="stACADEMIC_YEAR"></div>
+            <div class="col-8"><label class="form-label small mb-1">ชื่อโรงเรียน</label><input class="form-control" id="stSCHOOL_NAME"></div>
+          </div>
+          <div class="mb-2"><label class="form-label small mb-1">สังกัด</label><input class="form-control" id="stAREA_NAME"></div>
+          <div class="mb-2"><label class="form-label small mb-1">URL โลโก้โรงเรียน (ไม่บังคับ)</label><input class="form-control" id="stLOGO_URL" placeholder="https://..."></div>
+          <div class="mb-3"><label class="form-label small mb-1">ประกาศหน้าแรกนักเรียน</label><textarea class="form-control" rows="3" id="stANNOUNCEMENT"></textarea></div>
+          <button class="btn btn-primary" onclick="saveSettings()"><i class="bi bi-save"></i> บันทึก</button>
+        </div></div></div>
+        <div class="col-lg-5">
+          <div class="card mb-3"><div class="card-body">
+            <h5><i class="bi bi-key text-warning"></i> เปลี่ยนรหัสผ่านผู้ดูแล</h5>
+            <input type="password" class="form-control mb-2" id="pwOld" placeholder="รหัสผ่านเดิม">
+            <input type="password" class="form-control mb-2" id="pwNew" placeholder="รหัสผ่านใหม่">
+            <button class="btn btn-warning" onclick="changePw()"><i class="bi bi-shield-check"></i> เปลี่ยนรหัสผ่าน</button>
+          </div></div>
+          <div class="card"><div class="card-body small" id="sysLinks"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer no-print">
+  <div><b id="fSchool">โรงเรียนอนุบาลอุดรธานี</b> · <span id="fArea">สำนักงานเขตพื้นที่การศึกษาประถมศึกษาอุดรธานี เขต 1</span></div>
+  <div>ผู้พัฒนาเว็บ : <b id="fDev">นายสิทธิ แก้วรอด</b></div>
+</footer>
+
+<datalist id="dlSubject"><option>คณิตศาสตร์</option><option>ภาษาไทย</option></datalist>
+<datalist id="dlGrade"><option>ป.3</option></datalist>
+
+<!-- ================= MODALS ================= -->
+<div class="modal fade" id="mConfirm" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content rounded-4">
+  <div class="modal-body p-4 text-center">
+    <div class="fs-1 mb-2" id="mcIcon">❓</div>
+    <h5 id="mcTitle">ยืนยัน</h5>
+    <div id="mcBody" class="text-secondary"></div>
+  </div>
+  <div class="modal-footer border-0 justify-content-center pb-4">
+    <button class="btn btn-outline-secondary rounded-pill px-4" id="mcNo">ยกเลิก</button>
+    <button class="btn btn-primary rounded-pill px-4" id="mcYes">ตกลง</button>
+  </div>
+</div></div></div>
+
+<div class="modal fade" id="mGeneric" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content rounded-4">
+  <div class="modal-header"><h5 class="modal-title" id="mgTitle"></h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="mgBody"></div>
+</div></div></div>
+
+<!-- question editor -->
+<div class="modal fade" id="mQuestion" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content rounded-4">
+  <div class="modal-header"><h5 class="modal-title"><i class="bi bi-pencil-square"></i> <span id="qeTitle">เพิ่มข้อสอบ</span></h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <input type="hidden" id="qeId">
+        <div class="row g-2 mb-2">
+          <div class="col-6 col-md-3"><label class="form-label small mb-1">วิชา</label><input class="form-control form-control-sm" id="qeSubject" list="dlSubject"></div>
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">ระดับชั้น</label><input class="form-control form-control-sm" id="qeGrade" list="dlGrade"></div>
+          <div class="col-6 col-md-3"><label class="form-label small mb-1">ประเภท</label><select class="form-select form-select-sm" id="qeType"><option value="mc">เลือกตอบ (4 ตัวเลือก)</option><option value="fill">เติมคำตอบ</option></select></div>
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">ความยาก</label><select class="form-select form-select-sm" id="qeDiff"><option>ง่าย</option><option>ปานกลาง</option><option>ยาก</option></select></div>
+          <div class="col-6 col-md-2"><label class="form-label small mb-1">คะแนน</label><input type="number" min="1" class="form-control form-control-sm" id="qePoints" value="1"></div>
+          <div class="col-12"><label class="form-label small mb-1">แท็ก / หมวดหมู่ / ตัวชี้วัด (คั่นด้วย ,)</label><input class="form-control form-control-sm" id="qeTags" list="dlTags"></div>
+        </div>
+        <label class="form-label small mb-1">คำถาม <span class="text-secondary">(แทรกรูปในข้อความด้วย [img:URL])</span></label>
+        <textarea class="form-control mb-2" rows="3" id="qeQuestion"></textarea>
+        <div class="img-field d-flex align-items-center gap-2 mb-3">
+          <input class="form-control form-control-sm" id="qeImage" placeholder="URL รูปประกอบคำถาม">
+          <button class="btn btn-sm btn-outline-primary text-nowrap" onclick="pickImage('qeImage')"><i class="bi bi-image"></i> อัปโหลด</button>
+        </div>
+        <div id="qeChoicesBox">
+          <label class="form-label small mb-1">ตัวเลือก (เลือกวงกลมหน้าตัวเลือกที่ถูกต้อง)</label>
+          <div id="qeChoices"></div>
+        </div>
+        <div id="qeFillBox" class="mb-2 d-none">
+          <label class="form-label small mb-1">คำตอบที่ถูกต้อง (หลายคำตอบคั่นด้วย | เช่น 5000|5,000)</label>
+          <input class="form-control" id="qeFillAns">
+        </div>
+        <label class="form-label small mb-1 mt-2">คำอธิบายเฉลย</label>
+        <textarea class="form-control mb-2" rows="2" id="qeExplain"></textarea>
+        <div class="img-field d-flex align-items-center gap-2">
+          <input class="form-control form-control-sm" id="qeExplainImg" placeholder="URL รูปประกอบเฉลย">
+          <button class="btn btn-sm btn-outline-primary text-nowrap" onclick="pickImage('qeExplainImg')"><i class="bi bi-image"></i> อัปโหลด</button>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="small fw-semibold mb-1"><i class="bi bi-eye"></i> ตัวอย่างที่นักเรียนเห็น</div>
+        <div class="preview-box" id="qePreview"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+    <button class="btn btn-primary" onclick="saveQuestion(false)"><i class="bi bi-save"></i> บันทึก</button>
+    <button class="btn btn-success" onclick="saveQuestion(true)"><i class="bi bi-plus-circle"></i> บันทึกและเพิ่มข้อใหม่</button>
+  </div>
+</div></div></div>
+<datalist id="dlTags"></datalist>
+<input type="file" id="fileImg" class="d-none" accept="image/*">
+
+<!-- quiz editor -->
+<div class="modal fade" id="mQuiz" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content rounded-4">
+  <div class="modal-header"><h5 class="modal-title"><i class="bi bi-magic"></i> ชุดข้อสอบ</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="qzId">
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="mb-2"><label class="form-label small mb-1">ชื่อชุดข้อสอบ</label><input class="form-control" id="qzTitle"></div>
+        <div class="row g-2 mb-2">
+          <div class="col-6"><label class="form-label small mb-1">วิชา</label><input class="form-control" id="qzSubject" list="dlSubject"></div>
+          <div class="col-6"><label class="form-label small mb-1">ระดับชั้น</label><input class="form-control" id="qzGrade" list="dlGrade"></div>
+        </div>
+        <div class="mb-2"><label class="form-label small mb-1">คำอธิบาย</label><input class="form-control" id="qzDesc"></div>
+        <hr>
+        <h6><i class="bi bi-sliders"></i> การตั้งค่าการสอบ</h6>
+        <div class="row g-2">
+          <div class="col-6 col-md-4"><label class="form-label small mb-1">เวลาสอบ (นาที, 0 = ไม่จำกัด)</label><input type="number" min="0" class="form-control" id="qzTime"></div>
+          <div class="col-6 col-md-4"><label class="form-label small mb-1">สอบได้กี่ครั้ง (0 = ไม่จำกัด)</label><input type="number" min="0" class="form-control" id="qzAttempts"></div>
+          <div class="col-12 col-md-4"><label class="form-label small mb-1">สลับหน้าจอได้ (ครั้ง) ก่อนส่งอัตโนมัติ (0 = แค่เตือน)</label><input type="number" min="0" class="form-control" id="qzSwitch"></div>
+          <div class="col-12"><label class="form-label small mb-1">การแสดงผล/เฉลยหลังส่ง</label>
+            <select class="form-select" id="qzShow">
+              <option value="full">แสดงคะแนน + ผลรายข้อ + เฉลยและคำอธิบายทันที</option>
+              <option value="items">แสดงคะแนน + ถูก/ผิดรายข้อ (ไม่แสดงเฉลย)</option>
+              <option value="after_close">แสดงคะแนนทันที เฉลยแสดงหลังปิดการสอบ</option>
+              <option value="score">แสดงเฉพาะคะแนนรวม</option>
+            </select></div>
+          <div class="col-6"><label class="form-label small mb-1">เปิดสอบ</label><input type="datetime-local" class="form-control" id="qzOpen"></div>
+          <div class="col-6"><label class="form-label small mb-1">ปิดสอบ</label><input type="datetime-local" class="form-control" id="qzClose"></div>
+          <div class="col-12"><label class="form-label small mb-1">ชั้น/ห้องที่สอบได้ (ว่าง = ทุกคน เช่น ป.3 หรือ ป.3/1, ป.3/2)</label><input class="form-control" id="qzClasses"></div>
+          <div class="col-12 d-flex flex-wrap gap-3 mt-2">
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="qzShufQ"><label class="form-check-label" for="qzShufQ">สลับลำดับข้อ</label></div>
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="qzShufC"><label class="form-check-label" for="qzShufC">สลับลำดับตัวเลือก</label></div>
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="qzActive"><label class="form-check-label" for="qzActive">เปิดใช้งาน</label></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <h6><i class="bi bi-shuffle"></i> วิธีเลือกข้อสอบ</h6>
+        <div class="btn-group w-100 mb-3" role="group">
+          <input type="radio" class="btn-check" name="qzMode" id="qzModeR" value="random"><label class="btn btn-outline-primary" for="qzModeR"><i class="bi bi-dice-5"></i> สุ่มใหม่ทุกครั้งที่เข้าสอบ</label>
+          <input type="radio" class="btn-check" name="qzMode" id="qzModeF" value="fixed"><label class="btn btn-outline-primary" for="qzModeF"><i class="bi bi-list-check"></i> ชุดคงที่ (เลือก/สุ่มครั้งเดียว)</label>
+        </div>
+        <div class="card bg-light border-0 mb-2"><div class="card-body py-2">
+          <div class="small fw-semibold mb-1">เงื่อนไขการสุ่มจากคลัง</div>
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label small mb-0">วิชา</label><input class="form-control form-control-sm" id="gfSubject" list="dlSubject"></div>
+            <div class="col-6"><label class="form-label small mb-0">ระดับชั้น</label><input class="form-control form-control-sm" id="gfGrade" list="dlGrade"></div>
+            <div class="col-12"><label class="form-label small mb-0">แท็ก (เลือกได้หลายแท็ก — ไม่เลือก = ทุกแท็ก)</label><div id="gfTags" class="d-flex flex-wrap gap-1"></div></div>
+            <div class="col-3"><label class="form-label small mb-0">จำนวนรวม</label><input type="number" min="0" class="form-control form-control-sm" id="gfTotal"></div>
+            <div class="col-3"><label class="form-label small mb-0 text-success">ง่าย</label><input type="number" min="0" class="form-control form-control-sm" id="gfEasy"></div>
+            <div class="col-3"><label class="form-label small mb-0 text-warning">ปานกลาง</label><input type="number" min="0" class="form-control form-control-sm" id="gfMed"></div>
+            <div class="col-3"><label class="form-label small mb-0 text-danger">ยาก</label><input type="number" min="0" class="form-control form-control-sm" id="gfHard"></div>
+            <div class="col-12 small text-secondary" id="gfAvail"></div>
+          </div>
+        </div></div>
+        <div id="fixedBox" class="d-none">
+          <div class="d-flex gap-2 align-items-center mb-2">
+            <button class="btn btn-sm btn-primary" onclick="genFixed()"><i class="bi bi-dice-5"></i> สุ่มตามเงื่อนไข</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="pickAll(false)">ล้าง</button>
+            <input class="form-control form-control-sm" id="pkSearch" placeholder="ค้นหาในคลัง">
+            <span class="badge bg-primary text-nowrap" id="pkCount">0 ข้อ</span>
+          </div>
+          <div class="pick-list" id="pickList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+    <button class="btn btn-primary" onclick="saveQuiz()"><i class="bi bi-save"></i> บันทึกชุดข้อสอบ</button>
+  </div>
+</div></div></div>
+
+<!-- student editor -->
+<div class="modal fade" id="mStudent" tabindex="-1"><div class="modal-dialog"><div class="modal-content rounded-4">
+  <div class="modal-header"><h5 class="modal-title"><i class="bi bi-person"></i> ข้อมูลนักเรียน</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="seOld">
+    <div class="row g-2">
+      <div class="col-8"><label class="form-label small mb-1">เลขประจำตัวนักเรียน</label><input class="form-control" id="seId"></div>
+      <div class="col-4"><label class="form-label small mb-1">เลขที่</label><input class="form-control" id="seNo"></div>
+      <div class="col-4"><label class="form-label small mb-1">คำนำหน้า</label><input class="form-control" id="sePrefix" list="dlPrefix"></div>
+      <div class="col-8"><label class="form-label small mb-1">ชื่อ</label><input class="form-control" id="seFirst"></div>
+      <div class="col-12"><label class="form-label small mb-1">นามสกุล</label><input class="form-control" id="seLast"></div>
+      <div class="col-4"><label class="form-label small mb-1">ชั้น</label><input class="form-control" id="seClass" list="dlGrade"></div>
+      <div class="col-4"><label class="form-label small mb-1">ห้อง</label><input class="form-control" id="seRoom"></div>
+      <div class="col-4"><label class="form-label small mb-1">เพศ</label><select class="form-select" id="seSex"><option value="ช">ช</option><option value="ญ">ญ</option></select></div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-primary" onclick="saveStudent()"><i class="bi bi-save"></i> บันทึก</button></div>
+</div></div></div>
+<datalist id="dlPrefix"><option>เด็กชาย</option><option>เด็กหญิง</option></datalist>
+
+<!-- cheat overlay -->
+<div id="cheatOverlay"><div class="box">
+  <i class="bi bi-exclamation-octagon"></i>
+  <h3 class="mt-2">ตรวจพบการสลับหน้าจอ!</h3>
+  <p class="fs-5" id="cheatMsg"></p>
+  <button class="btn btn-light btn-lg rounded-pill px-5" onclick="document.getElementById('cheatOverlay').classList.remove('show')">กลับไปทำข้อสอบ</button>
+</div></div>
+
+<div id="loading"><div class="spinner-border text-primary" style="width:3rem;height:3rem"></div><div class="mt-2 fw-semibold" id="loadingMsg">กำลังโหลด...</div></div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>const START_PAGE = new URLSearchParams(location.search).get('page') || '';</script>
+<script src="assets/config.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/student.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
