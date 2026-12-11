@@ -64,7 +64,7 @@ function show(id) {
 }
 function renderTopRight(id) {
   const tr = $('topRight');
-  if (id === 'v-admin') tr.innerHTML = `<button class="btn btn-light btn-sm rounded-pill" onclick="adminLogout()"><i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline"> ออกจากระบบ</span></button>`;
+  if (id === 'v-admin') tr.innerHTML = (S.role ? `<span class="role-chip d-none d-md-inline align-self-center"><i class="bi ${S.role.role === 'admin' ? 'bi-shield-check' : 'bi-person-badge'}"></i> ${esc(S.role.name)}</span>` : '') + `<button class="btn btn-light btn-sm rounded-pill" onclick="adminLogout()"><i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline"> ออกจากระบบ</span></button>`;
   else tr.innerHTML = '';
 }
 function loading(on, msg) {
@@ -184,7 +184,7 @@ window.addEventListener('load', async () => {
     loading(true, 'กำลังตรวจสอบการเข้าสู่ระบบ...');
     const ok = await api('adminCheckSession');
     loading(false);
-    if (ok) { S.admTok = 'ok'; SS.set('nt_adm', 'ok'); enterAdmin(); } else { SS.del('nt_adm'); show('v-adminlogin'); }
+    if (ok) { S.admTok = 'ok'; S.role = ok; SS.set('nt_adm', 'ok'); enterAdmin(); } else { SS.del('nt_adm'); show('v-adminlogin'); }
   } else if (SS.get('nt_sid')) {
     doStudentLogin(SS.get('nt_sid'));
   } else {

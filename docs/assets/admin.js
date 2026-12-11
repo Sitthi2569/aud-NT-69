@@ -14,15 +14,39 @@ $('fAdminLogin').addEventListener('submit', async e => {
   e.preventDefault();
   loading(true, 'กำลังเข้าสู่ระบบ...');
   try {
-    S.admTok = await api('adminLogin', $('inPw').value);
-    SS.set('nt_adm', S.admTok);
+    S.role = await api('adminLogin', $('inUser').value, $('inPw').value);
+    S.admTok = 'ok';
+    SS.set('nt_adm', 'ok');
     $('inPw').value = '';
     enterAdmin();
   } catch (err) { alertBox('เข้าสู่ระบบไม่สำเร็จ', esc(errMsg(err)), '🔒'); }
   finally { loading(false); }
 });
 
+/** แท็บที่แต่ละบทบาทใช้ได้ */
+function allowedPanes() {
+  const r = S.role || {};
+  if (r.role === 'admin') return null; // ทุกแท็บ
+  const p = ['p-dash', 'p-students', 'p-results', 'p-settings'];
+  if (r.canBank) p.push('p-bank', 'p-import', 'p-quiz');
+  return p;
+}
+function applyRole() {
+  const r = S.role || {};
+  const allow = allowedPanes();
+  document.body.classList.toggle('role-teacher', r.role !== 'admin');
+  document.querySelectorAll('#adminNav .nav-link').forEach(a => {
+    a.parentNode.classList.toggle('d-none', !!allow && allow.indexOf(a.dataset.pane) < 0);
+  });
+  const bar = $('roleBar');
+  if (r.role === 'teacher') {
+    bar.innerHTML = `<i class="bi bi-person-badge"></i> <b>${esc(r.name)}</b> · ครูประจำชั้น ${esc(r.class || '')} ห้อง ${esc((r.rooms || []).join(', '))} — แสดงเฉพาะนักเรียนและผลการสอบของห้องที่รับผิดชอบ` +
+      (r.canBank ? ' · มีสิทธิ์จัดการคลังข้อสอบ' : '');
+    bar.classList.remove('d-none');
+  } else bar.classList.add('d-none');
+}
 function enterAdmin() {
+  applyRole();
   show('v-admin');
   openPane('p-dash');
 }
@@ -31,8 +55,9 @@ async function adminLogout() {
   adminLogoutLocal();
 }
 function adminLogoutLocal() {
-  S.admTok = null; SS.del('nt_adm');
-  S.questions = S.quizzes = S.students = S.results = null;
+  S.admTok = null; S.role = null; SS.del('nt_adm');
+  S.questions = S.quizzes = S.students = S.results = S.stats = S.teachers = null;
+  document.body.classList.remove('role-teacher');
   show('v-login');
 }
 
@@ -41,11 +66,13 @@ document.querySelectorAll('#adminNav .nav-link').forEach(a => a.addEventListener
 }));
 
 function openPane(id) {
+  const allow = allowedPanes();
+  if (allow && allow.indexOf(id) < 0) id = 'p-dash';
   document.querySelectorAll('#adminNav .nav-link').forEach(a => a.classList.toggle('active', a.dataset.pane === id));
   document.querySelectorAll('.apane').forEach(p => p.classList.toggle('active', p.id === id));
   ({
     'p-dash': loadDashboard, 'p-bank': () => loadBank(), 'p-import': () => { }, 'p-quiz': loadQuizzes,
-    'p-students': () => loadStudents(), 'p-results': () => loadResults(), 'p-settings': loadSettings
+    'p-students': () => loadStudents(), 'p-results': () => loadResults(), 'p-settings': loadSettings, 'p-teachers': loadTeachers
   })[id]();
 }
 
@@ -664,6 +691,9 @@ function renderQuizzes() {
       <span class="ms-auto badge ${truthy(q.active) ? 'bg-success' : 'bg-secondary'}">${truthy(q.active) ? 'เปิดใช้งาน' : 'ปิด'}</span></div>
     <h6 class="fw-semibold">${esc(q.title)}</h6>
     <div class="small text-secondary mb-2">${esc(q.description || '')}</div>
+    ${(() => { let f = {}; try { f = JSON.parse(q.filter_json || '{}'); } catch (e) { }
+      return q.mode !== 'fixed' && f.subject && f.subject !== q.subject ? `<div class="alert alert-warning py-1 px-2 small mb-2"><i class="bi bi-exclamation-triangle"></i> สุ่มข้อสอบจากวิชา <b>${esc(f.subject)}</b> ไม่ตรงกับวิชาของชุด</div>` : ''; })()}
+    ${q.mode !== 'fixed' ? (() => { let f = {}; try { f = JSON.parse(q.filter_json || '{}'); } catch (e) { } return (f.tags || []).length ? `<div class="small mb-2"><i class="bi bi-tags"></i> ${f.tags.map(esc).join(', ')}</div>` : ''; })() : ''}
     <div class="small d-flex flex-wrap gap-2 mb-2">
       <span class="badge bg-light text-dark border">${q.mode === 'fixed' ? '<i class="bi bi-list-check"></i> ชุดคงที่' : '<i class="bi bi-dice-5"></i> สุ่มทุกครั้ง'}</span>
       <span class="badge bg-light text-dark border">${q.numQuestions} ข้อ</span>
@@ -709,11 +739,18 @@ async function editQuiz(id, copy) {
 }
 
 function renderTagPick(sel) {
-  const tags = uniq(S.questions.flatMap(q => String(q.tags).split(',').map(s => s.trim()))).sort();
+  if (!sel) sel = [...document.querySelectorAll('.gfTag:checked')].map(c => c.value);
+  const sub = $('gfSubject').value.trim(), gr = $('gfGrade').value.trim();
+  const pool = S.questions.filter(q => (!sub || q.subject === sub) && (!gr || q.grade === gr));
+  const tags = uniq(pool.flatMap(q => String(q.tags).split(',').map(s => s.trim())).concat(sel)).sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
   $('gfTags').innerHTML = tags.map((t, i) => `<input type="checkbox" class="btn-check gfTag" id="gft${i}" value="${esc(t)}" ${sel.indexOf(t) >= 0 ? 'checked' : ''}>
     <label class="btn btn-sm btn-outline-secondary rounded-pill py-0" for="gft${i}">${esc(t)}</label>`).join('') || '<span class="small text-secondary">ยังไม่มีแท็ก</span>';
   updateAvail();
 }
+/* วิชา/ชั้นของชุดข้อสอบ → ใช้เป็นเงื่อนไขการสุ่มด้วย (กันตั้งชื่อวิชาหนึ่งแต่สุ่มอีกวิชา) */
+$('qzSubject').addEventListener('input', () => { $('gfSubject').value = $('qzSubject').value; renderTagPick(); });
+$('qzGrade').addEventListener('input', () => { $('gfGrade').value = $('qzGrade').value; renderTagPick(); });
+['gfSubject', 'gfGrade'].forEach(id => $(id).addEventListener('change', () => renderTagPick()));
 function readFilter() {
   return {
     subject: $('gfSubject').value.trim(), grade: $('gfGrade').value.trim(),
@@ -776,6 +813,10 @@ async function saveQuiz() {
     open_at: $('qzOpen').value, close_at: $('qzClose').value, active: $('qzActive').checked
   };
   if (mode === 'random' && !filterPool(f).length) return alertBox('ไม่มีข้อสอบตรงเงื่อนไข', 'กรุณาปรับเงื่อนไขการสุ่ม', '⚠️');
+  if (mode === 'random' && f.subject && q.subject && f.subject !== q.subject) {
+    const go = await confirmBox('วิชาไม่ตรงกัน', `ชุดข้อสอบนี้ตั้งเป็นวิชา <b>${esc(q.subject)}</b> แต่เงื่อนไขการสุ่มเลือกข้อสอบวิชา <b>${esc(f.subject)}</b><br>นักเรียนจะได้ข้อสอบวิชา ${esc(f.subject)} — ต้องการบันทึกแบบนี้หรือไม่?`, { yes: 'บันทึกต่อ', icon: '⚠️' });
+    if (!go) return;
+  }
   loading(true, 'กำลังบันทึก...');
   try {
     await adm('adminSaveQuiz', q);
@@ -800,7 +841,10 @@ async function delQuiz(id) {
 async function loadStudents(force) {
   if (S.students && !force) return renderStudents();
   loading(true, 'กำลังโหลดรายชื่อนักเรียน...');
-  try { S.students = await adm('adminListStudents'); renderStudents(); }
+  try {
+    const [st, stats] = await Promise.all([adm('adminListStudents'), adm('adminStudentStats')]);
+    S.students = st; S.stats = stats; renderStudents();
+  }
   catch (e) { toast(errMsg(e), 'danger'); }
   finally { loading(false); }
 }
@@ -812,11 +856,13 @@ function renderStudents() {
   const r = $('sRoom').value, s = $('sSearch').value.trim().toLowerCase();
   const list = S.students.filter(x => (!r || String(x.room) === r) && (!s || (x.student_id + ' ' + x.first_name + ' ' + x.last_name).toLowerCase().indexOf(s) >= 0))
     .sort((a, b) => (Number(a.room) - Number(b.room)) || (Number(a.no) - Number(b.no)) || String(a.student_id).localeCompare(b.student_id));
-  $('stuTable').innerHTML = `<table class="table table-sm table-hover align-middle mb-0"><thead><tr><th><input type="checkbox" class="form-check-input" id="sAll"></th><th>ห้อง</th><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-สกุล</th><th>เพศ</th><th></th></tr></thead><tbody>
-  ${list.slice(0, 1000).map(x => `<tr><td><input type="checkbox" class="form-check-input sChk" value="${esc(x.student_id)}" ${stuSel.has(x.student_id) ? 'checked' : ''}></td>
+  $('stuTable').innerHTML = `<table class="table table-sm table-hover align-middle mb-0"><thead><tr><th><input type="checkbox" class="form-check-input" id="sAll"></th><th>ห้อง</th><th>เลขที่</th><th>เลขประจำตัว</th><th>ชื่อ-สกุล</th><th>เพศ</th><th class="text-end">สอบ (ครั้ง)</th><th class="text-end">สูงสุด %</th><th></th></tr></thead><tbody>
+  ${list.slice(0, 1000).map(x => { const st = (S.stats || {})[x.student_id] || { n: 0, best: -1 }; return `<tr><td><input type="checkbox" class="form-check-input sChk" value="${esc(x.student_id)}" ${stuSel.has(x.student_id) ? 'checked' : ''}></td>
     <td>${esc(x.class)}/${esc(x.room)}</td><td>${esc(x.no)}</td><td class="fw-semibold">${esc(x.student_id)}</td><td>${esc(x.prefix)}${esc(x.first_name)} ${esc(x.last_name)}</td><td>${esc(x.sex)}</td>
-    <td class="text-end"><button class="btn btn-sm btn-light" onclick="editStudent('${esc(x.student_id)}')"><i class="bi bi-pencil"></i></button></td></tr>`).join('')
-    || '<tr><td colspan="7"><div class="empty"><i class="bi bi-people"></i>ยังไม่มีข้อมูลนักเรียน — กด "นำเข้า Excel"</div></td></tr>'}</tbody></table>`;
+    <td class="text-end">${st.n || '-'}</td><td class="text-end fw-semibold" style="color:${st.best >= 0 ? pctColor(st.best) : '#94a3b8'}">${st.best >= 0 ? st.best : '-'}</td>
+    <td class="text-end text-nowrap"><button class="btn btn-sm btn-light" title="แก้ไข" onclick="editStudent('${esc(x.student_id)}')"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-sm btn-light text-warning" title="รีเซ็ตคะแนน" ${st.n ? '' : 'disabled'} onclick="openReset({ students: ['${esc(x.student_id)}'] })"><i class="bi bi-arrow-counterclockwise"></i></button></td></tr>`; }).join('')
+    || '<tr><td colspan="9"><div class="empty"><i class="bi bi-people"></i>ยังไม่มีข้อมูลนักเรียน — กด "นำเข้า Excel"</div></td></tr>'}</tbody></table>`;
   $('stuCount').textContent = `แสดง ${Math.min(list.length, 1000)} จาก ${list.length} คน (ทั้งหมด ${S.students.length} คน) · เลือก ${stuSel.size}`;
   document.querySelectorAll('.sChk').forEach(c => c.addEventListener('change', () => { c.checked ? stuSel.add(c.value) : stuSel.delete(c.value); }));
   $('sAll').addEventListener('change', e => { list.forEach(x => e.target.checked ? stuSel.add(x.student_id) : stuSel.delete(x.student_id)); renderStudents(); });
@@ -984,4 +1030,138 @@ async function changePw() {
   try { await adm('adminChangePassword', $('pwOld').value, $('pwNew').value); $('pwOld').value = $('pwNew').value = ''; toast('เปลี่ยนรหัสผ่านแล้ว'); }
   catch (e) { alertBox('เปลี่ยนรหัสผ่านไม่สำเร็จ', esc(errMsg(e)), '⚠️'); }
   finally { loading(false); }
+}
+
+
+/* ===================== รีเซ็ตคะแนน / การทำแบบทดสอบ ===================== */
+function resetStudentsSel() {
+  const ids = [...stuSel];
+  if (!ids.length) return toast('ยังไม่ได้เลือกนักเรียน (ติ๊กช่องหน้ารายชื่อ)', 'warning');
+  openReset({ students: ids });
+}
+/** opt.students = [เลขประจำตัว] — ไม่ระบุ = เลือกตามห้อง */
+async function openReset(opt) {
+  opt = opt || {};
+  loading(true, 'กำลังโหลดผลการสอบ...');
+  try { S.results = await adm('adminListResults'); } catch (e) { loading(false); return toast(errMsg(e), 'danger'); }
+  loading(false);
+  const byStudent = !!(opt.students && opt.students.length);
+  const quizzes = uniq(S.results.map(r => r.quiz_id)).map(id => ({ id, title: (S.results.find(r => r.quiz_id === id) || {}).quiz_title || id }));
+  const rooms = uniq(S.results.map(r => String(r.room))).sort((a, b) => a - b || a.localeCompare(b));
+  const who = byStudent
+    ? (opt.students.length === 1 ? (() => { const r = S.results.find(x => x.student_id === opt.students[0]); return 'นักเรียน ' + esc(opt.students[0]) + (r ? ' ' + esc(r.student_name) : ''); })() : `นักเรียนที่เลือก ${opt.students.length} คน`)
+    : '';
+  modal('<i class="bi bi-arrow-counterclockwise text-warning"></i> รีเซ็ตคะแนนและการทำแบบทดสอบ', `
+    <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle"></i> ระบบจะ <b>ลบผลการสอบ</b> ตามที่เลือก นักเรียนจะได้สิทธิ์ทำแบบทดสอบใหม่ (นับครั้งใหม่) — <b>กู้คืนไม่ได้</b> แนะนำให้ส่งออก Excel เก็บไว้ก่อน</div>
+    ${byStudent ? `<div class="mb-2"><b>ขอบเขต:</b> ${who}</div>` : `
+      <label class="form-label small mb-1">ห้อง</label>
+      <select class="form-select mb-2" id="rsRoom"><option value="">ทุกห้องที่มีสิทธิ์ดูแล</option>${rooms.map(r => `<option value="${esc(r)}">ห้อง ${esc(r)}</option>`).join('')}</select>`}
+    <label class="form-label small mb-1">ชุดข้อสอบ</label>
+    <select class="form-select mb-3" id="rsQuiz"><option value="">ทุกชุดข้อสอบ</option>${quizzes.map(q => `<option value="${esc(q.id)}">${esc(q.title)}</option>`).join('')}</select>
+    <div class="p-3 rounded-3 bg-light mb-3" id="rsPreview"></div>
+    <div class="text-end"><button class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">ยกเลิก</button>
+      <button class="btn btn-warning" id="rsGo"><i class="bi bi-arrow-counterclockwise"></i> รีเซ็ตคะแนน</button></div>`, 'modal-md');
+  const target = () => {
+    const q = $('rsQuiz').value, room = byStudent ? '' : $('rsRoom').value;
+    const set = byStudent ? new Set(opt.students) : null;
+    return S.results.filter(r => (!q || r.quiz_id === q) && (!room || String(r.room) === room) && (!set || set.has(r.student_id)));
+  };
+  const preview = () => {
+    const t = target();
+    $('rsPreview').innerHTML = `จะลบผลการสอบ <b class="text-danger">${t.length}</b> ครั้ง ของนักเรียน <b>${new Set(t.map(r => r.student_id)).size}</b> คน`;
+    $('rsGo').disabled = !t.length;
+  };
+  ['rsQuiz', 'rsRoom'].forEach(id => { if ($(id)) $(id).addEventListener('change', preview); });
+  preview();
+  $('rsGo').onclick = async () => {
+    const t = target();
+    if (!t.length) return;
+    await new Promise(r => { $('mGeneric').addEventListener('hidden.bs.modal', r, { once: true }); bootstrap.Modal.getInstance($('mGeneric')).hide(); });
+    const ok = await confirmBox('ยืนยันการรีเซ็ตคะแนน', `ลบผลการสอบ <b>${t.length}</b> ครั้ง ของนักเรียน ${new Set(t.map(r => r.student_id)).size} คน<br><small class="text-danger">ลบแล้วกู้คืนไม่ได้</small>`, { danger: true, yes: 'รีเซ็ต', icon: '🔄' });
+    if (!ok) return;
+    loading(true, 'กำลังรีเซ็ตคะแนน...');
+    try {
+      await adm('adminDeleteResults', t.map(r => r.id));
+      toast(`รีเซ็ตแล้ว ${t.length} ครั้ง`);
+      S.results = null; stuSel.clear(); resSel.clear();
+      if ($('p-students').classList.contains('active')) await loadStudents(true);
+      if ($('p-results').classList.contains('active')) await loadResults(true);
+    } catch (e) { toast(errMsg(e), 'danger'); }
+    finally { loading(false); }
+  };
+}
+
+/* ===================== ครูประจำชั้น / การให้สิทธิ์ ===================== */
+function randomPw() {
+  const c = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = ''; const a = new Uint32Array(8); crypto.getRandomValues(a);
+  a.forEach(n => s += c[n % c.length]); return s;
+}
+async function loadTeachers() {
+  loading(true, 'กำลังโหลดบัญชีครู...');
+  try {
+    const [t, st] = await Promise.all([adm('adminListTeachers'), S.students ? S.students : adm('adminListStudents')]);
+    S.teachers = t || []; S.students = st;
+    renderTeachers();
+  } catch (e) { toast(errMsg(e), 'danger'); }
+  finally { loading(false); }
+}
+function renderTeachers() {
+  const cnt = (cls, rooms) => S.students.filter(s => (!cls || s.class === cls) && String(rooms).split(',').indexOf(String(s.room)) >= 0).length;
+  $('teacherTable').innerHTML = `<table class="table table-hover align-middle mb-0"><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>ชั้น / ห้อง</th><th class="text-end">นักเรียน</th><th>สิทธิ์</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead><tbody>
+    <tr class="table-light"><td class="fw-semibold">admin</td><td>ผู้ดูแลระบบ</td><td>ทุกห้อง</td><td class="text-end">${S.students.length}</td><td><span class="badge bg-dark">ผู้ดูแลระบบ (ทุกเมนู)</span></td><td>-</td><td></td></tr>
+    ${S.teachers.map(t => `<tr><td class="fw-semibold">${esc(t.username)}</td><td>${esc(t.full_name)}</td>
+      <td>${esc(t.class)} ห้อง ${esc(String(t.rooms).split(',').join(', '))}</td><td class="text-end">${cnt(t.class, t.rooms)}</td>
+      <td><span class="badge bg-primary-subtle text-primary">ครูประจำชั้น</span> ${t.can_manage_bank ? '<span class="badge bg-success-subtle text-success">จัดการคลังข้อสอบ</span>' : ''}</td>
+      <td class="small">${t.last_sign_in_at ? fmtDate(t.last_sign_in_at) : '<span class="text-secondary">ยังไม่เคย</span>'}</td>
+      <td class="text-end text-nowrap"><button class="btn btn-sm btn-light" title="แก้ไข / เปลี่ยนรหัสผ่าน" onclick="editTeacher('${t.user_id}')"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-sm btn-light text-danger" title="ลบบัญชี" onclick="deleteTeacher('${t.user_id}')"><i class="bi bi-trash"></i></button></td></tr>`).join('')}
+    ${S.teachers.length ? '' : '<tr><td colspan="7"><div class="empty"><i class="bi bi-person-plus"></i>ยังไม่มีบัญชีครู — กด "เพิ่มบัญชีครู"</div></td></tr>'}
+    </tbody></table>`;
+}
+function renderRoomPick(cls, sel) {
+  const rooms = uniq(S.students.filter(s => !cls || s.class === cls).map(s => String(s.room)).concat(sel)).sort((a, b) => a - b || a.localeCompare(b));
+  $('teRooms').innerHTML = (rooms.length ? rooms : ['1']).map((r, i) => `<input type="checkbox" class="btn-check teRoom" id="ter${i}" value="${esc(r)}" ${sel.indexOf(r) >= 0 ? 'checked' : ''}>
+    <label class="btn btn-sm btn-outline-primary" for="ter${i}">${esc(r)}</label>`).join('');
+}
+function editTeacher(id) {
+  const t = id ? S.teachers.find(x => x.user_id === id) : { class: 'ป.3', rooms: '', can_manage_bank: false };
+  $('teTitle').textContent = id ? 'แก้ไขบัญชีครู ' + t.username : 'เพิ่มบัญชีครู';
+  $('teId').value = id || '';
+  $('teUser').value = t.username || ''; $('teUser').disabled = !!id;
+  $('tePw').value = id ? '' : randomPw();
+  $('tePwHint').textContent = id ? '(เว้นว่าง = ไม่เปลี่ยน)' : '';
+  $('teName').value = t.full_name || ''; $('teClass').value = t.class || 'ป.3';
+  $('teBank').checked = !!t.can_manage_bank;
+  renderRoomPick($('teClass').value, String(t.rooms || '').split(',').filter(String));
+  bootstrap.Modal.getOrCreateInstance($('mTeacher')).show();
+}
+$('teClass').addEventListener('change', () => renderRoomPick($('teClass').value, [...document.querySelectorAll('.teRoom:checked')].map(c => c.value)));
+async function saveTeacher() {
+  const t = {
+    user_id: $('teId').value || null, username: $('teUser').value.trim().toLowerCase(), password: $('tePw').value.trim(),
+    full_name: $('teName').value.trim(), class: $('teClass').value.trim(),
+    rooms: [...document.querySelectorAll('.teRoom:checked')].map(c => c.value).join(','), can_manage_bank: $('teBank').checked
+  };
+  if (!t.rooms) return toast('กรุณาเลือกห้องที่รับผิดชอบ', 'warning');
+  loading(true, 'กำลังบันทึก...');
+  try {
+    await adm('adminSaveTeacher', t);
+    bootstrap.Modal.getInstance($('mTeacher')).hide();
+    loading(false);
+    if (t.password) {
+      const link = location.origin + location.pathname + '?page=admin';
+      await alertBox('บันทึกบัญชีครูแล้ว', `<div class="text-start">ส่งข้อมูลนี้ให้คุณครู:<div class="p-3 rounded-3 bg-light mt-2 small" style="user-select:all">
+        ลิงก์: ${esc(link)}<br>ชื่อผู้ใช้: <b>${esc(t.username || (S.teachers.find(x => x.user_id === t.user_id) || {}).username)}</b><br>รหัสผ่าน: <b>${esc(t.password)}</b></div>
+        <div class="small text-secondary mt-2">คุณครูเปลี่ยนรหัสผ่านเองได้ที่เมนู "ตั้งค่า"</div></div>`, '✅');
+    } else toast('บันทึกแล้ว');
+    loadTeachers();
+  } catch (e) { loading(false); alertBox('บันทึกไม่สำเร็จ', esc(errMsg(e)), '⚠️'); }
+}
+async function deleteTeacher(id) {
+  const t = S.teachers.find(x => x.user_id === id);
+  if (!await confirmBox('ลบบัญชีครู', `ลบบัญชี <b>${esc(t.username)}</b> (${esc(t.full_name)})?<br><small>ข้อมูลนักเรียนและผลสอบไม่ถูกลบ</small>`, { danger: true, yes: 'ลบบัญชี', icon: '🗑️' })) return;
+  loading(true);
+  try { await adm('adminDeleteTeacher', id); toast('ลบบัญชีแล้ว'); loadTeachers(); }
+  catch (e) { loading(false); toast(errMsg(e), 'danger'); }
 }

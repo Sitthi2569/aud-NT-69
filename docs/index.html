@@ -119,11 +119,15 @@
       <div class="card login-card mt-5">
         <div class="card-body p-4 pt-0 text-center">
           <div class="big-icon" style="background:linear-gradient(135deg,#0f172a,#334155)"><i class="bi bi-shield-lock"></i></div>
-          <h4 class="mb-1">ผู้ดูแลระบบ</h4>
-          <p class="text-secondary small mb-3">สำหรับครูผู้สอน / ผู้ดูแลระบบ</p>
+          <h4 class="mb-1">ครู / ผู้ดูแลระบบ</h4>
+          <p class="text-secondary small mb-3">ครูประจำชั้นใช้ชื่อผู้ใช้ที่ได้รับจากผู้ดูแลระบบ</p>
           <form id="fAdminLogin">
+            <div class="input-group mb-2">
+              <span class="input-group-text rounded-start-4"><i class="bi bi-person"></i></span>
+              <input id="inUser" type="text" class="form-control form-control-lg rounded-end-4" placeholder="ชื่อผู้ใช้ (ผู้ดูแลระบบ: admin)" autocomplete="username" autocapitalize="off" spellcheck="false">
+            </div>
             <div class="input-group mb-3">
-              <input id="inPw" type="password" class="form-control form-control-lg rounded-start-4" placeholder="รหัสผ่าน" required>
+              <input id="inPw" type="password" class="form-control form-control-lg rounded-start-4" placeholder="รหัสผ่าน" autocomplete="current-password" required>
               <button type="button" class="btn btn-outline-secondary rounded-end-4" onclick="const i=document.getElementById('inPw');i.type=i.type==='password'?'text':'password'"><i class="bi bi-eye"></i></button>
             </div>
             <button class="btn btn-dark btn-lg w-100 rounded-4"><i class="bi bi-unlock"></i> เข้าสู่ระบบ</button>
@@ -143,8 +147,10 @@
       <li class="nav-item"><a class="nav-link" data-pane="p-quiz" href="#"><i class="bi bi-ui-checks"></i> ชุดข้อสอบ</a></li>
       <li class="nav-item"><a class="nav-link" data-pane="p-students" href="#"><i class="bi bi-people"></i> นักเรียน</a></li>
       <li class="nav-item"><a class="nav-link" data-pane="p-results" href="#"><i class="bi bi-clipboard-data"></i> ผลการสอบ</a></li>
+      <li class="nav-item"><a class="nav-link" data-pane="p-teachers" href="#"><i class="bi bi-person-gear"></i> ครู / สิทธิ์</a></li>
       <li class="nav-item"><a class="nav-link" data-pane="p-settings" href="#"><i class="bi bi-gear"></i> ตั้งค่า</a></li>
     </ul>
+    <div class="alert alert-info py-2 small d-none no-print" id="roleBar"></div>
 
     <!-- DASHBOARD -->
     <div class="apane active" id="p-dash">
@@ -262,13 +268,14 @@
           <div class="col-6 col-md-4"><label class="form-label small mb-1">ค้นหา</label><input class="form-control form-control-sm" id="sSearch" placeholder="เลขประจำตัว / ชื่อ"></div>
           <div class="col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
             <button class="btn btn-primary btn-sm" onclick="editStudent()"><i class="bi bi-person-plus"></i> เพิ่ม</button>
-            <button class="btn btn-success btn-sm" onclick="document.getElementById('fileStudents').click()"><i class="bi bi-file-earmark-excel"></i> นำเข้า Excel</button>
+            <button class="btn btn-success btn-sm admin-only" onclick="document.getElementById('fileStudents').click()"><i class="bi bi-file-earmark-excel"></i> นำเข้า Excel</button>
+            <button class="btn btn-warning btn-sm" onclick="resetStudentsSel()"><i class="bi bi-arrow-counterclockwise"></i> รีเซ็ตคะแนนที่เลือก</button>
             <button class="btn btn-outline-danger btn-sm" onclick="deleteStudentsSel()"><i class="bi bi-trash"></i> ลบที่เลือก</button>
             <button class="btn btn-outline-primary btn-sm" onclick="exportStudents()"><i class="bi bi-download"></i></button>
           </div>
         </div>
         <input type="file" id="fileStudents" class="d-none" accept=".xlsx,.xls,.csv">
-        <div class="small text-secondary mt-2">ไฟล์นำเข้าใช้หัวคอลัมน์: เลขที่, เลขประจำตัวนักเรียน, คำนำหน้า, ชื่อ, สกุล, ชั้น, ห้อง, เพศ (ไฟล์ "รายชื่อนักเรียนชั้น ป.3 ปีการศึกษา 2569.xlsx" นำเข้าได้ทันที)</div>
+        <div class="small text-secondary mt-2 admin-only">ไฟล์นำเข้าใช้หัวคอลัมน์: เลขที่, เลขประจำตัวนักเรียน, คำนำหน้า, ชื่อ, สกุล, ชั้น, ห้อง, เพศ (ไฟล์ "รายชื่อนักเรียนชั้น ป.3 ปีการศึกษา 2569.xlsx" นำเข้าได้ทันที)</div>
       </div></div>
       <div class="card"><div class="card-body p-0"><div class="table-wrap" id="stuTable"></div><div class="p-2 small text-secondary" id="stuCount"></div></div></div>
     </div>
@@ -288,7 +295,8 @@
                 <li><a class="dropdown-item" href="#" onclick="exportResults('best');return false">คะแนนสูงสุดรายคน (แยกชุด)</a></li>
               </ul>
             </div>
-            <button class="btn btn-outline-danger btn-sm" onclick="deleteResultsSel()"><i class="bi bi-trash"></i></button>
+            <button class="btn btn-warning btn-sm" onclick="openReset()"><i class="bi bi-arrow-counterclockwise"></i> รีเซ็ตคะแนน</button>
+            <button class="btn btn-outline-danger btn-sm" title="ลบรายการที่เลือก" onclick="deleteResultsSel()"><i class="bi bi-trash"></i></button>
             <button class="btn btn-outline-secondary btn-sm" onclick="loadResults(true)"><i class="bi bi-arrow-repeat"></i></button>
           </div>
         </div>
@@ -296,10 +304,27 @@
       <div class="card"><div class="card-body p-0"><div class="table-wrap" id="resTable"></div><div class="p-2 small text-secondary" id="resCount"></div></div></div>
     </div>
 
+    <!-- TEACHERS -->
+    <div class="apane" id="p-teachers">
+      <div class="card mb-3"><div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <h5 class="mb-0"><i class="bi bi-person-gear text-primary"></i> บัญชีครูประจำชั้น และการให้สิทธิ์</h5>
+          <button class="btn btn-primary btn-sm ms-auto" onclick="editTeacher()"><i class="bi bi-person-plus"></i> เพิ่มบัญชีครู</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="loadTeachers()"><i class="bi bi-arrow-repeat"></i></button>
+        </div>
+        <div class="small text-secondary mt-2">
+          ครูประจำชั้นเข้าสู่ระบบที่ลิงก์ครู ด้วย <b>ชื่อผู้ใช้ + รหัสผ่าน</b> ที่สร้างที่นี่ ·
+          เห็น Dashboard, รายชื่อนักเรียน และผลการสอบ <b>เฉพาะห้องที่รับผิดชอบ</b> · รีเซ็ตคะแนนนักเรียนในห้องตนเองได้ ·
+          ถ้าเปิดสิทธิ์ "จัดการคลังข้อสอบ" จะเพิ่ม/แก้ไขข้อสอบและชุดข้อสอบได้ด้วย
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body p-0"><div class="table-wrap" id="teacherTable"></div></div></div>
+    </div>
+
     <!-- SETTINGS -->
     <div class="apane" id="p-settings">
       <div class="row g-3">
-        <div class="col-lg-7"><div class="card"><div class="card-body">
+        <div class="col-lg-7 admin-only"><div class="card"><div class="card-body">
           <h5><i class="bi bi-gear text-primary"></i> ข้อมูลระบบ</h5>
           <div class="mb-2"><label class="form-label small mb-1">ชื่อระบบ</label><input class="form-control" id="stAPP_TITLE"></div>
           <div class="row g-2 mb-2">
@@ -313,12 +338,12 @@
         </div></div></div>
         <div class="col-lg-5">
           <div class="card mb-3"><div class="card-body">
-            <h5><i class="bi bi-key text-warning"></i> เปลี่ยนรหัสผ่านผู้ดูแล</h5>
+            <h5><i class="bi bi-key text-warning"></i> เปลี่ยนรหัสผ่านของฉัน</h5>
             <input type="password" class="form-control mb-2" id="pwOld" placeholder="รหัสผ่านเดิม">
             <input type="password" class="form-control mb-2" id="pwNew" placeholder="รหัสผ่านใหม่">
             <button class="btn btn-warning" onclick="changePw()"><i class="bi bi-shield-check"></i> เปลี่ยนรหัสผ่าน</button>
           </div></div>
-          <div class="card"><div class="card-body small" id="sysLinks"></div></div>
+          <div class="card admin-only"><div class="card-body small" id="sysLinks"></div></div>
         </div>
       </div>
     </div>
@@ -476,6 +501,26 @@
 </div></div></div>
 
 <!-- student editor -->
+<!-- teacher editor -->
+<div class="modal fade" id="mTeacher" tabindex="-1" data-bs-backdrop="static"><div class="modal-dialog"><div class="modal-content rounded-4">
+  <div class="modal-header"><h5 class="modal-title"><i class="bi bi-person-gear"></i> <span id="teTitle">เพิ่มบัญชีครู</span></h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="teId">
+    <div class="row g-2">
+      <div class="col-6"><label class="form-label small mb-1">ชื่อผู้ใช้ (ภาษาอังกฤษ)</label><input class="form-control" id="teUser" placeholder="เช่น p31" autocapitalize="off" spellcheck="false"></div>
+      <div class="col-6"><label class="form-label small mb-1">รหัสผ่าน <span id="tePwHint" class="text-secondary"></span></label>
+        <div class="input-group"><input class="form-control" id="tePw" type="text" autocomplete="new-password"><button class="btn btn-outline-secondary" type="button" title="สุ่มรหัสผ่าน" onclick="document.getElementById('tePw').value=randomPw()"><i class="bi bi-shuffle"></i></button></div></div>
+      <div class="col-12"><label class="form-label small mb-1">ชื่อ-สกุลครู</label><input class="form-control" id="teName" placeholder="เช่น นางสาวสมใจ ใจดี"></div>
+      <div class="col-4"><label class="form-label small mb-1">ชั้น</label><input class="form-control" id="teClass" list="dlGrade" value="ป.3"></div>
+      <div class="col-8"><label class="form-label small mb-1">ห้องที่รับผิดชอบ</label><div id="teRooms" class="d-flex flex-wrap gap-1"></div></div>
+      <div class="col-12 mt-2">
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="teBank"><label class="form-check-label" for="teBank">ให้สิทธิ์จัดการคลังข้อสอบ / นำเข้าข้อสอบ / ชุดข้อสอบ</label></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">ยกเลิก</button><button class="btn btn-primary" onclick="saveTeacher()"><i class="bi bi-save"></i> บันทึก</button></div>
+</div></div></div>
+
 <div class="modal fade" id="mStudent" tabindex="-1"><div class="modal-dialog"><div class="modal-content rounded-4">
   <div class="modal-header"><h5 class="modal-title"><i class="bi bi-person"></i> ข้อมูลนักเรียน</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
   <div class="modal-body">

@@ -35,6 +35,8 @@ async function requireAdmin() {
   const { data } = await sb.auth.getSession();
   if (!data.session) throw new Error('SESSION_EXPIRED');
 }
+/** ชื่อผู้ใช้ → อีเมลบัญชี (ว่าง = admin) */
+const userEmail = u => { u = String(u || '').trim().toLowerCase() || 'admin'; return u.indexOf('@') >= 0 ? u : u + '@' + NT_CONFIG.ADMIN_EMAIL.split('@')[1]; };
 const thaiDigits = s => String(s === undefined || s === null ? '' : s).replace(/[๐-๙]/g, d => '๐๑๒๓๔๕๖๗๘๙'.indexOf(d));
 const nowIso = () => new Date().toISOString();
 const quizCount = q => {
@@ -78,18 +80,34 @@ const API = {
   getMyResult: (sid, id) => rpc('get_my_result', { p_sid: sid, p_id: id }),
 
   /* ---------------- ผู้ดูแลระบบ ---------------- */
-  async adminLogin(pw) {
-    const { error } = await sb.auth.signInWithPassword({ email: NT_CONFIG.ADMIN_EMAIL, password: String(pw || '').trim() });
-    if (error) throw new Error('รหัสผ่านไม่ถูกต้อง');
-    const ok = await rpc('am_i_admin');
-    if (!ok) { await sb.auth.signOut(); throw new Error('บัญชีนี้ไม่ใช่ผู้ดูแลระบบ'); }
-    return 'ok';
+  async adminLogin(username, pw) {
+    const { error } = await sb.auth.signInWithPassword({ email: userEmail(username), password: String(pw || '').trim() });
+    if (error) throw new Error('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+    const role = await rpc('my_role');
+    if (!role) { await sb.auth.signOut(); throw new Error('บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้งาน กรุณาติดต่อผู้ดูแลระบบ'); }
+    return role;
   },
   async adminLogout() { await sb.auth.signOut(); return true; },
+  /** คืนข้อมูลสิทธิ์ {role:'admin'|'teacher', name, class, rooms, canBank} หรือ false */
   async adminCheckSession() {
     const { data } = await sb.auth.getSession();
     if (!data.session) return false;
-    try { return !!(await rpc('am_i_admin')); } catch (e) { return false; }
+    try { return (await rpc('my_role')) || false; } catch (e) { return false; }
+  },
+
+  /* บัญชีครู (เฉพาะผู้ดูแลระบบ) */
+  adminListTeachers: () => rpc('admin_list_teachers'),
+  adminSaveTeacher: t => rpc('admin_save_teacher', {
+    p_user_id: t.user_id || null, p_username: t.username || null, p_password: t.password || null,
+    p_full_name: t.full_name || '', p_class: t.class || '', p_rooms: t.rooms || '', p_can_bank: !!t.can_manage_bank }),
+  adminDeleteTeacher: id => rpc('admin_delete_teacher', { p_user_id: id }),
+  /** สถิติการสอบรายคน (จำนวนครั้ง/คะแนนสูงสุด) */
+  async adminStudentStats() {
+    await requireAdmin();
+    const rows = await fetchAll('results', 'id,student_id,quiz_id,percent');
+    const o = {};
+    rows.forEach(r => { const s = o[r.student_id] = o[r.student_id] || { n: 0, best: -1, ids: [] }; s.n++; s.best = Math.max(s.best, Number(r.percent)); s.ids.push({ id: r.id, quiz_id: r.quiz_id }); });
+    return o;
   },
 
   /* คลังข้อสอบ */
@@ -326,7 +344,8 @@ const API = {
   async adminChangePassword(oldPw, newPw) {
     await requireAdmin();
     if (String(newPw || '').length < 6) throw new Error('รหัสผ่านใหม่ต้องยาวอย่างน้อย 6 ตัวอักษร');
-    const chk = await sb.auth.signInWithPassword({ email: NT_CONFIG.ADMIN_EMAIL, password: String(oldPw) });
+    const { data: ses } = await sb.auth.getSession();
+    const chk = await sb.auth.signInWithPassword({ email: ses.session.user.email, password: String(oldPw) });
     if (chk.error) throw new Error('รหัสผ่านเดิมไม่ถูกต้อง');
     const { error } = await sb.auth.updateUser({ password: String(newPw) });
     if (error) throw new Error(error.message);

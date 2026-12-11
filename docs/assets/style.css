@@ -141,3 +141,6 @@ pre.fmt{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:1rem;font-si
   .exam-head{top:58px}
 }
 @media print{.topbar,.admin-nav,.no-print,.footer{display:none!important}.apane{display:block}}
+body.role-teacher .admin-only{display:none!important}
+.role-chip{background:rgba(255,255,255,.18);border-radius:999px;padding:.2rem .7rem;font-size:.8rem;white-space:nowrap}
+.room-pick .btn{min-width:46px}
